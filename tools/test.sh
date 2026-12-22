@@ -10,7 +10,7 @@ fi
 
 fail=0
 for suite in tests/test_theory.lua tests/test_loot.lua tests/test_game.lua \
-             tests/test_fx.lua tests/test_watch.lua tests/test_ui.lua; do
+             tests/test_fx.lua tests/test_watch.lua tests/test_ui.lua tests/test_look.lua; do
   [ -f "$suite" ] || continue
   printf '%-22s ' "$(basename "$suite")"
   if ! $RUN "$suite"; then fail=1; fi

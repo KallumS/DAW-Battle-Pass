@@ -64,6 +64,13 @@ can ([what that covers](docs/apple-hig-review.md)):
   celebrations and the messages grow together, and a page scrolls rather
   than squashing. **Cmd+=** and **Cmd+-** (Ctrl on Windows) step it,
   **Cmd+0** goes back to 100%, and it is remembered.
+- **View → Theme**: the window in any of Kalibre's eleven colour themes:
+  Midnight Yellow (as it always was), Violet Lime, Crimson Night, Obsidian,
+  Porcelain (the light one), Cobalt Flare, Emerald Glow, Ember Gold,
+  Frostbite, Copper Tide and Plum Gold. Its golds, its coins and its rarities
+  keep their colours.
+- A button's colours pass from one to the other when it's chosen or pointed
+  at, instead of jumping. **Reduce Motion**, on the Stats page, stops them.
 - **Buying, salvaging, redeeming and deleting ask once more**: the button
   turns into "Click Again to Buy" (or Salvage, Redeem, Delete) and waits as
   long as you like; **Esc** or another page cancels it.

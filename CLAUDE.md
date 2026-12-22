@@ -247,3 +247,13 @@ block pointing at that commit. Never edit an existing one. ReaPack keys a
 package by its name, so do not rename `DAW Battle Pass.lua`. **Merge rather
 than squash** a release's pull request, or the pinned commit is not on
 `main`.
+
+## Themes and fades
+
+The window is drawn in one of eleven themes, chosen in View → Theme (0019),
+and a button's colours ease. `reascripts/bp_look.lua` holds both.
+`M.set(theme)` and `M.turn(0xRRGGBB)` are the themes: colours stay written in
+the house scheme and are turned as they're used, so **every new colour goes
+through `turn`**. `KT_HOST` set by the host (Kalibre) means it does both
+itself. The code is the same in the whole family: change it everywhere or
+nowhere.

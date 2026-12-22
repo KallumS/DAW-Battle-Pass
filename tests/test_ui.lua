@@ -849,11 +849,11 @@ local function readSave()
 end
 
 -- The family's checks: 13-point text, 28-point controls 12 apart, the ring,
--- every word 7:1, the ink bar, and Text Size from the View menu and the keys,
+-- every word 7:1, no line under a chosen button, and Text Size from the View menu and the keys,
 -- remembered and clamped. The setting is saved inside the progress file.
 HIG.check({
   ok = ok, eq = eq, frame = function() frame() end,
-  loaded = function() startOver(); click("Stats"); frame() end,
+  loaded = function() startOver(); click("Stats"); frames(10) end,   -- until the tab's fade is done
   quit = function() atexitFn() end,
   restart = function() start(); frame() end,
   saved = function() return readSave() end,

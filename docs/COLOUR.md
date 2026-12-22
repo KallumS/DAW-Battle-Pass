@@ -83,3 +83,11 @@ track. Red is "something is waiting". Gold is a coin.
 **Words are 7:1** (0018). Every opaque word on every page is at least 7:1 on
 the ground, and `test_ui` checks each one it draws. The house red marks (a
 dot, a broken icon) and is never used for words.
+
+## In another theme
+
+The values here are the first theme's, Midnight Yellow. In the other ten (View
+→ Theme, 0019) each one is turned to the theme's as it's drawn: a grey along
+the theme's ramp by its lightness, the yellow to the theme's accent, any other
+colour keeping its hue. Write new colours from this page; the theme does the
+rest.

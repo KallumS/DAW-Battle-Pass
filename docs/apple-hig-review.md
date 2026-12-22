@@ -91,7 +91,7 @@ Accessibility, Color, Dark Mode, Layout, Motion, Typography and Writing pages).
 | Menu key labels 7:1 | Fixed now: `#BFC5CE` |
 | Non-text contrast 3:1 (scrollbar, frames, marks) | Fixed now: grab `#6D7581`, boxes and sliders edged, `MARK` for meaning without words |
 | Every grey blue-shifted; no ImGui defaults (menu bar, headers, resize grip) | Fixed now, checked by `test_ui` |
-| Colour never alone for "chosen" | Fixed now: an ink bar under a chosen button |
+| Colour never alone for "chosen" | By choice, a chosen button is told by its colour (0019); it had a bar under it until 2026-12-22 |
 | No time limits | Fixed now: "Click Again to ..." no longer gives up after three seconds |
 | Esc lets go of focus or a menu first | Fixed now; Esc still never closes the window (0009) |
 | Window title names what is shown | Fixed now: "DAW Battle Pass — Quests", or the celebration |

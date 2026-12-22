@@ -22,13 +22,14 @@
  *                 js_ReaScriptAPI (optional) makes idle detection sharper.
  * Author:         Kallum Shah
  * Links:          https://github.com/KallumS/DAW-Battle-Pass
- * Version:        1.2
+ * Version:        1.3
  * Provides:
  *   bp_theory.lua
  *   bp_loot.lua
  *   bp_game.lua
  *   bp_fx.lua
  *   bp_watch.lua
+ *   bp_look.lua
 --]]
 
 local TITLE   = "DAW Battle Pass"
@@ -50,6 +51,9 @@ local ImGui = dofile(imgui_path)("0.9")
 
 local SCRIPT = ({ reaper.get_action_context() })[2]
 local HERE  = SCRIPT:match("^(.*[/\\])")
+local Look = dofile(HERE .. "bp_look.lua")
+Look.golds = true            -- coins stay gold, in every theme
+ImGui = Look.dress(ImGui)    -- every colour in the chosen theme
 local T     = dofile(HERE .. "bp_theory.lua")
 local L     = dofile(HERE .. "bp_loot.lua").init(T)
 local G     = dofile(HERE .. "bp_game.lua").init(L)
@@ -297,26 +301,15 @@ local function keyFocused()
 end
 
 -- An unchosen button wears the theme's grey, a chosen one the accent. Either
--- way its text is INK. A chosen one also carries a bar under its label, so
--- being chosen is not shown by colour alone.
+-- way its text is INK.
 local function pick(label, selected, width, disabled)
-  local pushed = 1
-  if selected then
-    ImGui.PushStyleColor(ctx, ImGui.Col_Button, SELECTED)
-    ImGui.PushStyleColor(ctx, ImGui.Col_ButtonHovered, shade(SELECTED, 0.18))
-    ImGui.PushStyleColor(ctx, ImGui.Col_ButtonActive, shade(SELECTED, -0.18))
-    pushed = 4
-  end
+  if selected then Look.button(ImGui, ctx, label, SELECTED, shade(SELECTED, 0.18), shade(SELECTED, -0.18))
+  else Look.button(ImGui, ctx, label) end
   ImGui.PushStyleColor(ctx, ImGui.Col_Text, INK)
   if disabled then ImGui.BeginDisabled(ctx, true) end
   local hit = ImGui.Button(ctx, label, fit(label, width), 0)
   if disabled then ImGui.EndDisabled(ctx) end
-  ImGui.PopStyleColor(ctx, pushed)
-  if selected then
-    local x1 = ImGui.GetItemRectMin(ctx)
-    local x2, y2 = ImGui.GetItemRectMax(ctx)
-    ImGui.DrawList_AddRectFilled(ImGui.GetWindowDrawList(ctx), x1 + px(8), y2 - px(5), x2 - px(8), y2 - px(3), INK)
-  end
+  ImGui.PopStyleColor(ctx, 4)
   if hit then
     local mx, my = ImGui.GetMousePos(ctx)
     ui.lastClick = { mx, my }
@@ -2626,6 +2619,7 @@ local function menuBar()
     if ImGui.MenuItem(ctx, "Reduce Motion", nil, st.settings.reduceMotion == true) then
       st.settings.reduceMotion = not st.settings.reduceMotion; saveSoon()
     end
+    if Look.menu(ImGui, ctx, true) then st.settings.theme = Look.theme; saveSoon() end
     ImGui.EndMenu(ctx)
   end
   ImGui.EndMenuBar(ctx)
@@ -2702,6 +2696,7 @@ local function update()
     G.checkAchievements(st, ss)
   end
   ui.calm = st.settings.reduceMotion == true
+  Look.fades = not ui.calm
   fx.calm = ui.calm
   handleNotices()
   F.update(fx, ui.dt)
@@ -2806,6 +2801,7 @@ local function main()
                  big = font(28, ImGui.FontFlags_Bold), huge = font(64, ImGui.FontFlags_Bold) }
   end
   setTextSize(st.settings.textSize)
+  Look.set(st.settings.theme)
   reaper.defer(loop)
 end
 
