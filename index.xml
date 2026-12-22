@@ -52,6 +52,16 @@
         <source file="bp_fx.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/1290e2ab905900350d6846a26e106bcbae26e17c/reascripts/bp_fx.lua</source>
         <source file="bp_watch.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/1290e2ab905900350d6846a26e106bcbae26e17c/reascripts/bp_watch.lua</source>
       </version>
+      <version name="1.3" author="kallums" time="2026-12-22T19:47:48Z">
+        <changelog><![CDATA[Themes: View → Theme shows the window in any of Kalibre's eleven colour themes. A button's colours now ease (Reduce Motion, on the Stats page, stops them). No line under a chosen button: its colour says it's chosen.]]></changelog>
+        <source main="main" file="DAW Battle Pass.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/cf4f88c12a539536ab127e21039a135ec223a49a/reascripts/DAW%20Battle%20Pass.lua</source>
+        <source file="bp_theory.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/cf4f88c12a539536ab127e21039a135ec223a49a/reascripts/bp_theory.lua</source>
+        <source file="bp_loot.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/cf4f88c12a539536ab127e21039a135ec223a49a/reascripts/bp_loot.lua</source>
+        <source file="bp_game.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/cf4f88c12a539536ab127e21039a135ec223a49a/reascripts/bp_game.lua</source>
+        <source file="bp_fx.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/cf4f88c12a539536ab127e21039a135ec223a49a/reascripts/bp_fx.lua</source>
+        <source file="bp_watch.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/cf4f88c12a539536ab127e21039a135ec223a49a/reascripts/bp_watch.lua</source>
+        <source file="bp_look.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/cf4f88c12a539536ab127e21039a135ec223a49a/reascripts/bp_look.lua</source>
+      </version>
     </reapack>
 
   </category>
