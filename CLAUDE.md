@@ -233,7 +233,8 @@ A fresh container has no Lua: `apt-get install -y lua5.4`
 
 Version 1.0, written and tested in one session (2026-10-08); 1.1 (2026-10-15)
 follows Apple's HIG Foundations as far as a game board allows (0018); 1.2
-(2026-10-22) is the final sweep: Text Size and 28-point controls. **Never
+(2026-10-22) is the final sweep: Text Size and 28-point controls; 1.3 (2026-12-22) has
+Kalibre's themes and easing (0019), and 1.5 (2026-12-28) its twenty themes. **Never
 yet run inside REAPER**: everything is proven against mocks only. When the user
 first runs it, expect small fixes in the drawing - the draw list calls,
 fonts, the foreground draw list - and fix the mocks from the API docs when

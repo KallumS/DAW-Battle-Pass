@@ -31,7 +31,7 @@ I'm a musician, not a programmer, so please explain things in plain terms.
 "bites" on every line. Commit and push early and often - a container
 restarted mid-session last time.
 
-**Where it stands:** version 1.0 is written and fully tested against mocks,
+**Where it stands:** version 1.5 is written and fully tested against mocks,
 but it has **never been run inside REAPER**. I'm about to try it (or have
 tried it) and will tell you what I see. Expect small fixes in the drawing:
 the draw list calls, the fonts, the foreground draw list.
