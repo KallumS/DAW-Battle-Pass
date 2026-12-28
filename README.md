@@ -64,14 +64,14 @@ can ([what that covers](docs/apple-hig-review.md)):
   celebrations and the messages grow together, and a page scrolls rather
   than squashing. **Cmd+=** and **Cmd+-** (Ctrl on Windows) step it,
   **Cmd+0** goes back to 100%, and it is remembered.
-- **View → Theme**: the window in any of Kalibre's twenty-one colour themes:
+- **View → Theme**: the window in any of Kalibre's twenty colour themes:
   Midnight Yellow (as it always was), Violet Lime, Crimson Night, Obsidian,
-  Porcelain, Cobalt Flare, Emerald Glow, Ember Gold, Frostbite, Copper Tide,
-  Plum Gold, Pebble Lemon, Graphite Tangerine, Gunmetal Blue, Slate Mint, Ink
-  Azure, Chalk Apricot, Concrete Green, Steel Turquoise, Linen Meadow and
-  Silver Lagoon. Porcelain, Pebble Lemon, Chalk Apricot, Concrete Green, Linen
-  Meadow and Silver Lagoon are the light ones. Its golds, its coins and its
-  rarities keep their colours.
+  Silver Lagoon, Cobalt Flare, Emerald Glow, Ember Gold, Frostbite, Copper
+  Tide, Plum Gold, Pebble Lemon, Graphite Tangerine, Gunmetal Blue, Slate
+  Mint, Ink Azure, Chalk Apricot, Concrete Green, Steel Turquoise and Linen
+  Meadow. Silver Lagoon, Pebble Lemon, Chalk Apricot, Concrete Green and Linen
+  Meadow are the light ones. Its golds, its coins and its rarities keep their
+  colours.
 - A button's colours pass from one to the other when it's chosen or pointed
   at, instead of jumping. **Reduce Motion**, on the Stats page, stops them.
 - **Buying, salvaging, redeeming and deleting ask once more**: the button
