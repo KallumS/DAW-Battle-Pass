@@ -72,6 +72,16 @@
         <source file="bp_watch.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/7e3111d943ea03cc72ce29f788658a5a9d7498b2/reascripts/bp_watch.lua</source>
         <source file="bp_look.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/7e3111d943ea03cc72ce29f788658a5a9d7498b2/reascripts/bp_look.lua</source>
       </version>
+      <version name="1.5" author="kallums" time="2026-12-28T19:32:25Z">
+        <changelog><![CDATA[Twenty themes to choose from now: Porcelain is gone. Whichever other theme you use stays as it is.]]></changelog>
+        <source main="main" file="DAW Battle Pass.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/50d9839e162682eef24edf9e8f2717910add0785/reascripts/DAW%20Battle%20Pass.lua</source>
+        <source file="bp_theory.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/50d9839e162682eef24edf9e8f2717910add0785/reascripts/bp_theory.lua</source>
+        <source file="bp_loot.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/50d9839e162682eef24edf9e8f2717910add0785/reascripts/bp_loot.lua</source>
+        <source file="bp_game.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/50d9839e162682eef24edf9e8f2717910add0785/reascripts/bp_game.lua</source>
+        <source file="bp_fx.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/50d9839e162682eef24edf9e8f2717910add0785/reascripts/bp_fx.lua</source>
+        <source file="bp_watch.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/50d9839e162682eef24edf9e8f2717910add0785/reascripts/bp_watch.lua</source>
+        <source file="bp_look.lua">https://raw.githubusercontent.com/KallumS/DAW-Battle-Pass/50d9839e162682eef24edf9e8f2717910add0785/reascripts/bp_look.lua</source>
+      </version>
     </reapack>
 
   </category>
