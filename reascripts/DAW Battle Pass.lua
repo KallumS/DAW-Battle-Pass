@@ -22,7 +22,7 @@
  *                 js_ReaScriptAPI (optional) makes idle detection sharper.
  * Author:         Kallum Shah
  * Links:          https://github.com/KallumS/DAW-Battle-Pass
- * Version:        1.3
+ * Version:        1.4
  * Provides:
  *   bp_theory.lua
  *   bp_loot.lua
