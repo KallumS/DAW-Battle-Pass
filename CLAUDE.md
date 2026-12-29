@@ -38,6 +38,7 @@ gets undone.
 | `reascripts/bp_game.lua` | The rules: state and saving, the idle-aware clock, XP and levels, tiers, quests, check-in, shop, gear, achievements. |
 | `reascripts/bp_fx.lua` | Particles, floating numbers, toasts, flash and shake, colour arithmetic. Positions only; the window draws them. |
 | `reascripts/bp_watch.lua` | Everything that touches REAPER: activity signals, project scans, putting ideas into the project, files, autostart. |
+| `reascripts/bp_look.lua` | The twenty themes and the fades (0019). The same file in the whole family. |
 | `tools/demo.lua` | Every kind of reward at every rarity, printed. **Read it before and after changing a generator or word list.** |
 | `tools/bite.sh` | Breaks the code on purpose in a copy and checks a suite fails. |
 | `docs/ARCHITECTURE.md`, `docs/decisions/`, `docs/sessions/` | See above. |
@@ -56,6 +57,7 @@ handed what they need (`L.init(T)`, `G.init(L)`, `W.init(G)`).
   `epoch` is `os.time()` (days, weeks, seasons). A day starts at 4am
   (`G.DAY_START_HOUR`); a season is a calendar month
   ([0014](docs/decisions/0014-seasons-are-months-days-start-at-4am.md)).
+  Never find a day by taking seconds away: the clocks change (0021).
   Tests run weeks in a second.
 - **Active time, not wall time** ([0002](docs/decisions/0002-active-time-not-wall-time.md)).
   `W.signals` says whether anything happened: the project change count,
@@ -76,7 +78,9 @@ handed what they need (`L.init(T)`, `G.init(L)`, `W.init(G)`).
   made.
 - **Nothing earned is lost** ([0008](docs/decisions/0008-nothing-earned-is-lost.md)).
   A drop is granted the moment it is won and the window animates it after;
-  finished quests left unclaimed are claimed when the day or week turns; the
+  finished quests left unclaimed are claimed, their bonus crate with them
+  ([0021](docs/decisions/0021-quests-that-can-be-done.md)), when the day or
+  week turns; the
   stash, when full, sells its weakest item rather than refusing. A tier or
   crate notice is pushed **before** its drops are granted, so a crate opens
   before the level-up its contents cause.
@@ -116,8 +120,11 @@ both, Epic two words, Legendary "Name's Base", Mythic "Name, Epithet".
 One file, `<resource>/Data/DAW Battle Pass/progress.lua`: the state as a Lua
 table literal (`G.serialize`, keys sorted, `_`-prefixed keys skipped). Read
 with `load(..., "t", {})` - an empty environment, so a save cannot reach
-anything. Written to `.tmp`, the old file moved to `.bak`, then swapped in.
-A damaged save is copied to `.damaged-<time>` and the backup loaded.
+anything. Written to `.tmp`, **read back**, the old file moved to `.bak` if it
+is good itself, then swapped in; `.bak2` and `.bak3` are how this session and
+the last began ([0020](docs/decisions/0020-three-backups-and-a-checked-save.md)).
+`W.writeAtomic` returns false and why; the window's `save()` says so. A damaged
+save is copied to `.damaged-<time>` and the newest good backup loaded.
 `G.clampState` fills anything missing from `G.newState` and puts nonsense
 right. **New state goes in `G.newState`**; old saves pick it up from there.
 
@@ -213,7 +220,7 @@ fix the mock from the page, never from the code.
 ## Tests ([0016](docs/decisions/0016-mocks-from-the-docs-and-tests-that-bite.md))
 
 ```
-tools/test.sh      # all six suites
+tools/test.sh      # all eight suites
 tools/bite.sh      # every line should say "bites"
 ```
 
@@ -224,6 +231,8 @@ tools/bite.sh      # every line should say "bites"
 | `test_game.lua` | The clock and idling, tiers, levels, the XP cap, events, plugin matching, quests, rerolls, resets, check-in streaks and freezes, the shop, deals, crates, gear, achievements, seasons, saving. |
 | `test_fx.lua` | Particles live and die, coins land, toasts expire, colour arithmetic. |
 | `test_watch.lua` | Signals, scans (GUIDs, undo/redo, takes, project switches), insert, regions, tempo, plugin lists, atomic saves and backups, autostart. |
+| `test_look.lua` | Every theme's colours are Kalibre's; the fades. |
+| `test_clocks.lua` | The days the clocks change. Wants the UK's `TZ`; `test.sh` sets it. |
 | `test_ui.lua` | The real script against a mocked ReaImGui: the welcome, the check-in, a crate opened, every button on every page (twice, once with a full inventory), an hour of music, buying and redeeming a takeaway, equipping gear, saving, restarting, a damaged save. |
 
 A fresh container has no Lua: `apt-get install -y lua5.4`
@@ -234,9 +243,10 @@ A fresh container has no Lua: `apt-get install -y lua5.4`
 Version 1.0, written and tested in one session (2026-10-08); 1.1 (2026-10-15)
 follows Apple's HIG Foundations as far as a game board allows (0018); 1.2
 (2026-10-22) is the final sweep: Text Size and 28-point controls; 1.3 (2026-12-22) has
-Kalibre's themes and easing (0019), and 1.5 (2026-12-28) its twenty themes. **Never
-yet run inside REAPER**: everything is proven against mocks only. When the user
-first runs it, expect small fixes in the drawing - the draw list calls,
+Kalibre's themes and easing (0019), and 1.5 (2026-12-28) its twenty themes. An outside review's
+bugs are fixed since (2026-12-29, 0020 and 0021), not released yet. An early
+version ran briefly in REAPER in October 2026; **everything since is proven
+against mocks only**. When the user next runs it, expect small fixes in the drawing - the draw list calls,
 fonts, the foreground draw list - and fix the mocks from the API docs when
 you do. The rest of what's not done is in the latest session log.
 

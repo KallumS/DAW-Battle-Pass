@@ -43,7 +43,7 @@ bite reascripts/bp_game.lua 'local fn = load("return " .. s, "progress", "t", {}
 bite reascripts/bp_game.lua '  notice(ss, { kind = "crate", rarity = r, drops = drops })
   grantAll(st, ss, drops)' '  grantAll(st, ss, drops)
   notice(ss, { kind = "crate", rarity = r, drops = drops })' \
-     test_ui.lua "a level-up jumps ahead of the crate that caused it"
+     test_game.lua "a level-up jumps ahead of the crate that caused it"
 bite reascripts/bp_loot.lua '      if not bestCost or cost < bestCost then best, bestCost = k, cost end' '      if not bestCost then best, bestCost = k, cost end' \
      test_loot.lua "keys spelled without minding their accidentals (Ab Phrygian's Bbb)"
 
@@ -85,5 +85,28 @@ bite "$UI" '  { "Col_ScrollbarGrab",     0x6D7581FF },' '  { "Col_ScrollbarGrab"
      test_ui.lua "a scrollbar grab under 3:1"
 bite "$UI" '  { "Col_ResizeGrip",        0x6D7581FF },' '  { "Col_ResizeGrip",        0x707070FF },' \
      test_ui.lua "a neutral grey in the theme"
+
+# The review's findings (0020, 0021).
+G=reascripts/bp_game.lua
+W=reascripts/bp_watch.lua
+TZ="GMT0BST,M3.5.0/1,M10.5.0"; export TZ
+bite $G '  claimBonus(st, ss, scope)
+end' 'end' test_game.lua "no bonus crate for a set left unclaimed"
+bite $G '        if q.seen[info.track] then return 0 end' '' \
+     test_game.lua "one track counted twice"
+bite $G 'G.makeQuests(rnd, "weekly", plugins, weekRoom(st, epoch))' 'G.makeQuests(rnd, "weekly", plugins)' \
+     test_game.lua "a Sunday given a whole week's quests"
+bite $G '  return os.date("*t", os.time({ year = d.year, month = d.month, day = d.day - back, hour = 12 }))' '  return os.date("*t", t - 4 * 3600)' \
+     test_clocks.lua "the day worked out by taking seconds away"
+bite $W '  if old and (old == W.lastGood or W.G.deserialize(old)) then' '  if old then' \
+     test_watch.lua "a damaged save pushing out the backup"
+bite $W '  if readFile(path) ~= data then return' '  if false then return' \
+     test_watch.lua "a save not read back"
+bite $W 'if not (it.hash and was.seen[it.hash]) then' 'if true then' \
+     test_watch.lua "undone notes counted again"
+bite $W '  local same = proj == w.proj and file == w.file' '  local same = proj == w.proj' \
+     test_watch.lua "a project opened in the same tab counted as new"
+bite "$UI" '  ui.saveError = tostring(err or "unknown reason")' '' \
+     test_ui.lua "a failed save kept quiet"
 
 exit $bad

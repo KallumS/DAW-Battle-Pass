@@ -29,7 +29,7 @@ install it.
 
 **By hand**: copy the whole `reascripts` folder into REAPER's Scripts folder,
 then Actions > Show action list > New action > Load ReaScript, and choose
-`DAW Battle Pass.lua`. The other five files must stay beside it.
+`DAW Battle Pass.lua`. The other six files must stay beside it.
 
 **Optional extras:**
 - **js_ReaScriptAPI** (from ReaPack) lets the battle pass tell whether REAPER
@@ -92,7 +92,7 @@ minutes, so you can listen through a mix. Recording always counts.
 | Page | What's there |
 | --- | --- |
 | **Pass** | This month's season, the ring counting down to your next tier, today's numbers, and the battle pass track sliding past - hover any tier to see what it holds. |
-| **Quests** | The daily check-in calendar, three daily quests and four weekly quests. Finish all the dailies for an Uncommon crate, all the weeklies for an Epic one. |
+| **Quests** | The daily check-in calendar, three daily quests and four weekly quests (smaller ones if you start mid-week). Finish all the dailies for an Uncommon crate, all the weeklies for an Epic one; leave them unclaimed and they are claimed for you, crate and all, when the day or week turns. |
 | **Shop** | Three Daily Deals (new every day), then passes, tokens and crates. Expensive things ask "Sure?" before buying. |
 | **Gear** | Your six equipment slots, what they add up to, and your stash. |
 | **Loot** | Crates to open, passes to redeem, tokens, and your titles and banners. |
@@ -200,13 +200,26 @@ plugins**.
 
 ## Where your progress lives
 
-In REAPER's resource folder, under `Data/DAW Battle Pass/progress.lua`, with
-the save before it kept as `progress.lua.bak`. If the save is ever damaged,
-the battle pass starts from the backup and keeps the damaged file beside it
-rather than overwriting it.
+In REAPER's resource folder (Options > Show REAPER resource path), under
+`Data/DAW Battle Pass/progress.lua`. Three backups sit beside it:
+
+| | |
+| --- | --- |
+| `progress.lua.bak` | The save before the last one. |
+| `progress.lua.bak2` | How things stood when you last started the battle pass. |
+| `progress.lua.bak3` | The same, for the time before that. |
+
+If the save is ever damaged, the battle pass starts from the newest good
+backup, tells you so, and keeps the damaged file beside it. If it can't save
+- a full disk, usually - it says **Progress not saved** and keeps trying:
+leave its window open until it says **Saved again**.
+
+**To move to another computer**, close the battle pass on both, then copy
+`progress.lua` (and `My Plugins.txt`, if you made one) into the same folder on
+the other one.
 
 ## For developers
 
-See [CLAUDE.md](CLAUDE.md). `tools/test.sh` runs the six test suites;
+See [CLAUDE.md](CLAUDE.md). `tools/test.sh` runs the eight test suites;
 `tools/bite.sh` proves they catch breakage; `lua5.4 tools/demo.lua` prints a
 sample of everything the loot table makes.

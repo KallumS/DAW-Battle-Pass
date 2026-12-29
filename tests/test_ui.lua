@@ -763,6 +763,28 @@ closeModals()
 click("Pass")
 ok(has(g.texts, "Tier 1 / 100"), "a damaged save falls back to the backup")
 
+-- Starting from a backup, and a save that fails, are both said (0020).
+do
+  atexitFn()
+  local f1 = io.open(P.resource .. "/Data/DAW Battle Pass/progress.lua", "wb")
+  f1:write("{ this is not a save")
+  f1:close()
+  start()
+  frame()
+  ok(has(g.texts, "Progress restored"), "starting from a backup is said")
+  closeModals()
+  local realOpen = io.open
+  io.open = function(p, m) if m == "wb" then return nil, "No space left on device" end return realOpen(p, m) end
+  frames(25, 1)
+  ok(has(g.texts, "Progress not saved"), "a save that fails is said")
+  click("Stats")
+  ok(has(g.texts, "Your progress is not being saved"), "and the Stats page says why")
+  io.open = realOpen
+  frames(25, 1)
+  ok(has(g.texts, "Saved again"), "and so is saving again")
+  ok(not has(g.texts, "Your progress is not being saved"), "and the Stats page stops")
+end
+
 ------------------------------------------------------------------------------
 -- Apple's Human Interface Guidelines (decision 0018)
 ------------------------------------------------------------------------------

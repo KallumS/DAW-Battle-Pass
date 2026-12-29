@@ -22,8 +22,10 @@ the reasoning and what it costs; this page is the map.
                                        v
    ReaImGui <-->  DAW Battle Pass.lua  (the window: header, eight pages,
    (the only      the stage for rewards, the overlay)  <--  bp_fx
-    file that                                               particles, toasts,
-    calls it)                                               floating numbers
+    file that                       ^                       particles, toasts,
+    calls it)                       |                       floating numbers
+                                 bp_look
+                                 the twenty themes, colours that ease
 ```
 
 Each frame, the window:
@@ -35,13 +37,14 @@ Each frame, the window:
    achievements (`G.refresh`, `G.checkAchievements`);
 3. turns `ss.notices` into rewards on the stage, toasts, flying coins and
    floating numbers (`handleNotices` - the only reader);
-4. draws, and saves when something was bought, claimed or equipped, or
-   every twenty seconds otherwise.
+4. draws, and saves a second after something is won, bought, claimed or
+   equipped, or every twenty seconds otherwise.
 
-- **Four of the six files are pure Lua** - `bp_theory`, `bp_loot`, `bp_game`,
+- **Four of the seven files are pure Lua** - `bp_theory`, `bp_loot`, `bp_game`,
   `bp_fx` never touch `reaper.` or `ImGui.`, so they are tested in seconds.
   `bp_watch` is the only file that talks to REAPER; the window the only one
-  that talks to ImGui.
+  that talks to ImGui. `bp_look` wraps the ImGui the window hands it, to turn
+  its colours into the chosen theme's.
 - **Two kinds of state.** `st` is saved: everything the player owns and has
   done. `ss`, the session, lives only while the script runs: the idle clock,
   this session's active time, the notices, the session's dice.
@@ -65,6 +68,7 @@ Each frame, the window:
 | [0002](decisions/0002-active-time-not-wall-time.md) | Only active time counts: edits, transport, cursor, mouse (only with REAPER in front, given js_ReaScriptAPI), keys, the battle pass window. Idle after 3 minutes; 8 while playing back; never while recording. |
 | [0003](decisions/0003-time-is-passed-in.md) | The rules never read a clock; the time is passed in, so tests run weeks in a second. |
 | [0014](decisions/0014-seasons-are-months-days-start-at-4am.md) | A season is a calendar month with 100 tiers and endless bonus tiers; a day starts at 4am; a week is named for its Monday. |
+| [0021](decisions/0021-quests-that-can-be-done.md) | Quests that can be done and mean what they say: weeklies cut to what is left of the week, a track counted once, a set's bonus crate however it is claimed, and 4am by the clock on the wall. |
 
 ### Progression
 
@@ -87,7 +91,8 @@ Each frame, the window:
 | | |
 | --- | --- |
 | [0008](decisions/0008-nothing-earned-is-lost.md) | A drop is granted the moment it is won and celebrated afterwards; unclaimed quests are claimed at the reset; a full stash sells its weakest item. A reward is announced before it is granted, so the stage plays in order. |
-| [0011](decisions/0011-one-save-file-read-in-an-empty-room.md) | Progress is one Lua file in REAPER's Data folder, written atomically with a backup, read in an empty environment so it can never run anything. |
+| [0011](decisions/0011-one-save-file-read-in-an-empty-room.md) | Progress is one Lua file in REAPER's Data folder, read in an empty environment so it can never run anything. |
+| [0020](decisions/0020-three-backups-and-a-checked-save.md) | Every save is read back before it replaces the last; three backups, and a damaged save never pushes out a good one; a save that fails is said. |
 
 ### The window
 
@@ -97,6 +102,7 @@ Each frame, the window:
 | [0009](decisions/0009-escape-closes-a-celebration.md) | Escape skips a celebration and never closes the window - closing it stops the clock. |
 | [0015](decisions/0015-sure-before-spending.md) | Anything that spends or destroys turns into a yellow "Sure?" for three seconds first. |
 | [0018](decisions/0018-apples-hig-foundations.md) | Apple's HIG Foundations, as far as a game board allows: words at 7:1 (a rarity's `text` beside its `col`), a Reduce Motion setting, toasts that stay until clicked or Esc, keyboard navigation. Text Size and 28-point controls would need every page laid out on a scale, and were left. |
+| [0019](decisions/0019-the-window-in-eleven-themes.md) | The window in Kalibre's themes (twenty now); what changes fades; no bar under a chosen button. |
 
 Colour has its own page, [`COLOUR.md`](COLOUR.md): the house scheme
 unchanged, plus the rarity ladder, the XP blue, the pass orange and the coin
@@ -106,7 +112,7 @@ gold, all kept off the accent's yellow.
 
 | | |
 | --- | --- |
-| [0016](decisions/0016-mocks-from-the-docs-and-tests-that-bite.md) | Six suites against a REAPER and a ReaImGui mocked from the documented signatures, run headless through the real script; `tools/bite.sh` breaks eight things on purpose to prove the tests notice. What it can't prove is how the window looks in REAPER. |
+| [0016](decisions/0016-mocks-from-the-docs-and-tests-that-bite.md) | Suites (eight now) against a REAPER and a ReaImGui mocked from the documented signatures, run headless through the real script; `tools/bite.sh` breaks things on purpose to prove the tests notice. What it can't prove is how the window looks in REAPER. |
 
 ## Where to look
 
@@ -117,4 +123,4 @@ gold, all kept off the accent's yellow.
 | XP values, the tier length, the idle time | `G.XP`, `G.TIER_SECONDS`, `G.IDLE_SECONDS` in `bp_game.lua` |
 | Quests, check-in rewards, achievements | `G.QUESTS`, `G.CHECKIN`, `G.ACHIEVEMENTS` in `bp_game.lua` |
 | What counts as activity, what a scan sees | `W.signals`, `W.scan` in `bp_watch.lua` |
-| How anything looks or moves | `DAW Battle Pass.lua` (drawing), `bp_fx.lua` (motion) |
+| How anything looks or moves | `DAW Battle Pass.lua` (drawing), `bp_fx.lua` (motion), `bp_look.lua` (themes) |

@@ -16,3 +16,7 @@ to the window (none yet) would go in ExtState as the sister repos do.
 
 Progress is never per project: the user asked for it to carry across every
 project, so a project only contributes its name, for the stats.
+
+**Since (2026-12-29):** the writing and the backups are replaced by
+[0020](0020-three-backups-and-a-checked-save.md); the one file and the empty
+environment stand.

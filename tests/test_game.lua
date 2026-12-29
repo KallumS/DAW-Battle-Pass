@@ -262,6 +262,96 @@ do
   ok(st.daily.key == G.dayKey(clock.epoch + 86400), "and the new day has new quests")
 end
 
+-- A finished set left unclaimed gets its bonus crate too (0021). The rewards
+-- can level you up, which gives crates of its own, so XP is taken out.
+for scope, r in pairs({ daily = 3, weekly = 5 }) do
+  local function turn(leave, claimed)
+    local st, ss, clock = fresh()
+    G.refresh(st, ss, clock.epoch, PLUGINS)
+    for i, q in ipairs(st[scope].quests) do
+      q.xp, q.crate = 0, nil
+      if i > leave then q.progress, q.done = q.target, true end
+    end
+    if claimed then G.claimQuest(st, ss, scope, 1) end
+    if claimed == "all" then for i = 2, #st[scope].quests do G.claimQuest(st, ss, scope, i) end end
+    G.refresh(st, ss, clock.epoch + 7 * 86400, PLUGINS)
+    return st.inv.crates[r]
+  end
+  eq(turn(0), 1, "all " .. scope .. " quests finished and left: the bonus crate comes")
+  eq(turn(0, true), 1, "one claimed by hand, the rest left: it comes")
+  eq(turn(0, "all"), 1, "all claimed by hand: once, not again when the clock turns")
+  eq(turn(1), 0, "one " .. scope .. " quest unfinished: no bonus crate")
+end
+
+-- A crate is announced before the level-up its contents cause (0008).
+do
+  local st, ss = fresh()
+  local caused, late = 0, 0
+  for _ = 1, 300 do
+    st.xp = G.levelNeed(st.level) - 1
+    st.inv.crates[4] = 1
+    ss.notices = {}
+    G.openCrate(st, ss, 4)
+    local crate, level
+    for i, n in ipairs(ss.notices) do
+      if n.kind == "crate" then crate = crate or i elseif n.kind == "level" then level = level or i end
+    end
+    if level then caused = caused + 1; if level < crate then late = late + 1 end end
+  end
+  ok(caused > 0, "some crates cause a level-up")
+  eq(late, 0, "and each opens before it")
+end
+
+-- "On 2 tracks" is two tracks, not two copies on one (0021).
+do
+  local st, ss, clock = fresh()
+  G.refresh(st, ss, clock.epoch, PLUGINS)
+  local q = { kind = "plugin", target = 2, progress = 0, done = false, claimed = false, scope = "daily",
+              seen = {}, param = "Serum", match = "serum", text = "Use Serum on 2 tracks", coins = 50, xp = 100, rarity = 3 }
+  st.daily.quests[2] = q
+  G.event(st, ss, "fx", 1, { name = "VST3i: Serum (Xfer Records)", track = "{A}" })
+  G.event(st, ss, "fx", 1, { name = "VST3i: Serum (Xfer Records)", track = "{A}" })
+  eq(q.progress, 1, "a plugin twice on one track is one track")
+  G.event(st, ss, "fx", 1, { name = "VST3i: Serum (Xfer Records)", track = "{B}" })
+  ok(q.done, "a second track finishes it")
+end
+
+-- Whatever day you start, every weekly quest can be done (0021).
+do
+  local bad, short, full = nil, 0, 0
+  for day = 0, 6 do
+    for s = 1, 60 do
+      local st = G.newState(START)
+      local ss = G.newSession(st, 0, START)
+      local when = os.time({ year = 2026, month = 10, day = 5 + day, hour = 12, sec = s })
+      local left = 7 - day
+      ss.epoch = when
+      G.refresh(st, ss, when, PLUGINS)
+      local function check(after)
+        for _, q in ipairs(st.weekly.quests) do
+          local most = (q.kind == "dailies" and 3 * left) or (q.kind == "checkins" and left - after) or math.huge
+          if q.target > most or q.target < 1 then bad = day .. ": " .. q.text end
+        end
+      end
+      check(0)
+      if #st.weekly.quests ~= 4 then bad = day .. ": " .. #st.weekly.quests .. " quests" end
+      if day == 0 then full = math.max(full, st.weekly.quests[1].target) end
+      if day == 6 then short = math.max(short, st.weekly.quests[1].target) end
+      -- And after today's check-in, a reroll counts only the days to come.
+      st.checkin.last = G.dayKey(when)
+      st.inv.tokens.reroll = 8
+      for i = 1, 8 do G.reroll(st, ss, "weekly", 3 + i % 2, PLUGINS) end
+      for i = 3, 4 do
+        local q = st.weekly.quests[i]
+        if q.kind == "checkins" and q.target > left - 1 then bad = "rerolled, " .. day .. ": " .. q.text end
+      end
+    end
+  end
+  eq(bad, nil, "four weekly quests whatever the day, none asking for more than is left of the week")
+  eq(full, 420 * 60, "a whole week still asks for up to seven hours")
+  eq(short, 60 * 60, "a Sunday asks for an hour at most")
+end
+
 ------------------------------------------------------------------------------
 -- Check-in
 ------------------------------------------------------------------------------

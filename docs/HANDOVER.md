@@ -6,9 +6,8 @@ Update it at the end of a session if the next steps have changed.
 ---
 
 I'm continuing work on **DAW Battle Pass**, a ReaScript for REAPER in my repo
-`KallumS/DAW-Battle-Pass`. The work so far is on the branch
-`claude/reaper-battle-pass-u6bb3m` (not yet merged to `main`); build on that
-branch.
+`KallumS/DAW-Battle-Pass`. Everything released is on `main`; start a new
+branch from it. Check for open pull requests first.
 
 It's a battle pass for making music: every 15 minutes of active work unlocks
 a tier of a monthly season pass (a big one every hour), actions earn XP and
@@ -27,17 +26,18 @@ I'm a musician, not a programmer, so please explain things in plain terms.
 3. the latest log in `docs/sessions/` - especially "Not done yet"
 
 **Setting up:** the container has no Lua: `apt-get install -y lua5.4`. Then
-`tools/test.sh` should pass all six suites and `tools/bite.sh` should say
+`tools/test.sh` should pass all eight suites and `tools/bite.sh` should say
 "bites" on every line. Commit and push early and often - a container
 restarted mid-session last time.
 
-**Where it stands:** version 1.5 is written and fully tested against mocks,
-but it has **never been run inside REAPER**. I'm about to try it (or have
-tried it) and will tell you what I see. Expect small fixes in the drawing:
-the draw list calls, the fonts, the foreground draw list.
+**Where it stands:** version 1.5 is released. An outside review's bugs are
+fixed since (0020, 0021; `docs/sessions/2026-12-29.md`) and wait for a
+release. An early version has run in REAPER, briefly, in October 2026;
+everything since is tested against mocks only. I'll tell you what I see when
+I try it.
 
 **What I'd like to do next** (I'll say which):
-- Fix whatever goes wrong on the first real run in REAPER. When something is
+- Fix whatever goes wrong on the next run in REAPER. When something is
   fixed, make the test fail on the old code first, and correct the mocks
   from the ReaImGui / REAPER API docs, never from what the code expects.
 - Check every `reaper.` call against the REAPER API functions page (I can

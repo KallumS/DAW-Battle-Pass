@@ -106,6 +106,12 @@ ev = W.scan(w, P.now)
 eq(find(ev, "track"), nil, "a track undone and redone is not new")
 eq(find(ev, "fx"), nil, "nor are its plugins")
 
+-- A plugin comes with the track it is on, for "on 2 tracks".
+P.addFx(tr, "VST3i: Serum (Xfer Records)")
+P.scc = P.scc + 1
+P.now = P.now + 1
+eq(find(W.scan(w, P.now), "fx")[3].track, reaper.GetTrackGUID(tr), "a new plugin says which track it is on")
+
 -- Items, notes, takes, markers.
 P.item(tr, 4, 4, { { start = 0, len = 1, pitch = 38 }, { start = 1, len = 1, pitch = 38 } })
 P.scc = P.scc + 1
@@ -139,6 +145,54 @@ P.track("Another")
 P.now = P.now + 6
 ev = W.scan(w, P.now)
 eq(#ev, 0, "switching projects counts nothing")
+
+-- Another file opened in the same tab: REAPER may hand back the same project.
+P.projPath = "/songs/Old Song.rpp"
+P.addFx(P.track("Old"), "VST: ReaEQ (Cockos)")
+P.scc = P.scc + 1
+P.now = P.now + 6
+eq(#W.scan(w, P.now), 0, "opening a project in the same tab counts nothing")
+
+-- Notes: only ones that were written.
+do
+  P.reset()
+  local a = P.track("A")
+  local function notes(from, n)
+    local t = {}
+    for i = 1, n do t[i] = { start = from + i - 1, len = 1, pitch = 60 } end
+    return t
+  end
+  local it = P.item(a, 0, 100, notes(0, 10))
+  local wn = W.new()
+  W.scan(wn, P.now, true)
+  local function look()
+    P.scc, P.now = P.scc + 1, P.now + 1
+    local e = find(W.scan(wn, P.now), "notes")
+    return e and e[2] or 0
+  end
+  local before = it.take.notes
+  it.take.notes = {}
+  eq(look(), 0, "deleting notes writes none")
+  it.take.notes = before
+  eq(look(), 0, "and undoing that writes none")
+  it.take.notes = {}
+  look()
+  it.take.notes = P.item(P.track("spare"), 0, 100, notes(50, 6)).take.notes
+  table.remove(P.tracks)
+  eq(look(), 6, "deleting them and writing others counts the others")
+  -- The whole item deleted, and undone.
+  table.remove(a.items)
+  look()
+  a.items[1] = it
+  eq(look(), 0, "an item deleted and undone writes none")
+  -- Split in two: the notes only moved.
+  local half = P.item(a, 53, 50, notes(3, 3))
+  it.take.notes = { table.unpack(it.take.notes, 1, 3) }
+  eq(look(), 0, "splitting an item writes none")
+  a.items = { P.item(P.track("spare"), 0, 100, notes(50, 6)) }
+  table.remove(P.tracks)
+  eq(look(), 0, "and gluing it writes none")
+end
 
 ------------------------------------------------------------------------------
 -- Rewards into the project
@@ -238,6 +292,56 @@ local p = io.popen('ls "' .. W.dataDir() .. '"')
 for name in p:lines() do if name:find("damaged") then damaged = true end end
 p:close()
 ok(damaged, "and the damaged file is kept aside, not lost")
+
+-- Backups (0020). `sound` is the coins in a save file, nil if it isn't one.
+do
+  local path = W.savePath()
+  local function sound(ext) local s = G.deserialize(W.readFile(path .. (ext or ""))); return s and s.coins end
+  local function put(ext, text) local f = io.open(path .. ext, "wb"); f:write(text); f:close() end
+  local function save(coins) state.coins = coins; return W.writeAtomic(path, G.serialize(state)) end
+  local realOpen = io.open
+
+  ok(save(500), "saving after a recovery works")
+  eq(sound(".bak"), 123, "and leaves the good backup alone, not the damaged file in its place")
+  eq(sound(), 500, "with the new save in place")
+
+  -- A disk that fills up: files open, and what is written doesn't arrive.
+  local function full(quiet)
+    io.open = function(p, m)
+      local f, e = realOpen(p, m)
+      if not f or m ~= "wb" then return f, e end
+      return { write = function(me) if quiet then return me end return nil, "No space left on device" end,
+               close = function() f:close(); return true end }
+    end
+  end
+  for _, quiet in ipairs({ false, true }) do
+    full(quiet)
+    local ok1, why = save(600)
+    local ok2 = save(601)
+    io.open = realOpen
+    ok(ok1 == false and ok2 == false, "a full disk is a failed save, " .. (quiet and "even when nothing says so" or "and says so"))
+    ok(type(why) == "string", "with a reason")
+    eq(sound(), 500, "the save before it is untouched")
+    eq(sound(".bak"), 123, "and so is the backup")
+  end
+  ok(save(700), "with room again, saving works")
+  eq(sound(".bak"), 500, "and the last save is the backup")
+
+  -- One backup for each of the last two sessions' starts.
+  W.loadState(G)
+  save(800); save(900)
+  W.loadState(G)
+  save(1000); save(1100)
+  eq(sound(".bak"), 1000, "the first backup is the save before")
+  eq(sound(".bak2"), 900, "the second is how this session began")
+  eq(sound(".bak3"), 700, "the third is how the last one did")
+  put("", "{ broken"); put(".bak", "")
+  st, how = W.loadState(G)
+  ok(how == "backup" and st.coins == 900, "with the save and the first backup gone, the second is used")
+  put(".bak2", "x x")
+  st, how = W.loadState(G)
+  ok(how == "backup" and st.coins == 700, "and then the third")
+end
 
 os.execute('mkdir -p "' .. P.resource .. '/Scripts"')
 local f4 = io.open(W.startupPath(), "wb")

@@ -26,5 +26,7 @@ one that replaced it.
 | [0017](0017-released-through-reapack-pinned.md) | Released through ReaPack, pinned to commits |
 | [0018](0018-apples-hig-foundations.md) | Apple's HIG Foundations, as far as a game board allows: 7:1 words, Reduce Motion, toasts that stay, the keyboard |
 | [0019](0019-the-window-in-eleven-themes.md) | The window in eleven themes, what changes fades, and no bar under a chosen button |
+| [0020](0020-three-backups-and-a-checked-save.md) | Three backups, and every save checked before it counts |
+| [0021](0021-quests-that-can-be-done.md) | Quests that can be done, and mean what they say |
 
 [`../ARCHITECTURE.md`](../ARCHITECTURE.md) groups them by subject, on one page.
