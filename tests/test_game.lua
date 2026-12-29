@@ -283,6 +283,25 @@ for scope, r in pairs({ daily = 3, weekly = 5 }) do
   eq(turn(1), 0, "one " .. scope .. " quest unfinished: no bonus crate")
 end
 
+-- A crate is announced before the level-up its contents cause (0008).
+do
+  local st, ss = fresh()
+  local caused, late = 0, 0
+  for _ = 1, 300 do
+    st.xp = G.levelNeed(st.level) - 1
+    st.inv.crates[4] = 1
+    ss.notices = {}
+    G.openCrate(st, ss, 4)
+    local crate, level
+    for i, n in ipairs(ss.notices) do
+      if n.kind == "crate" then crate = crate or i elseif n.kind == "level" then level = level or i end
+    end
+    if level then caused = caused + 1; if level < crate then late = late + 1 end end
+  end
+  ok(caused > 0, "some crates cause a level-up")
+  eq(late, 0, "and each opens before it")
+end
+
 -- "On 2 tracks" is two tracks, not two copies on one (0021).
 do
   local st, ss, clock = fresh()
