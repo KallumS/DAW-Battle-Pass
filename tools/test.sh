@@ -16,4 +16,8 @@ for suite in tests/test_theory.lua tests/test_loot.lua tests/test_game.lua \
   if ! $RUN "$suite"; then fail=1; fi
 done
 
+# The days the clocks change, in the UK, wherever this runs.
+printf '%-22s ' "test_clocks.lua"
+if ! TZ="GMT0BST,M3.5.0/1,M10.5.0" $RUN tests/test_clocks.lua; then fail=1; fi
+
 exit $fail

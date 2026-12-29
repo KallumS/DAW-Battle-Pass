@@ -92,7 +92,7 @@ local function takeStartQN(take) return take.item.pos * qnPerSec() end
 local api = {
   -- Projects
   -- ReaProject retval, string projfn = reaper.EnumProjects(integer idx)
-  EnumProjects = function(idx) return P.proj, "" end,
+  EnumProjects = function(idx) return P.proj, P.projPath end,
   -- integer reaper.GetProjectStateChangeCount(ReaProject proj)
   GetProjectStateChangeCount = function(_) return P.scc end,
   -- string buf = reaper.GetProjectName(ReaProject proj, string buf)
@@ -164,6 +164,13 @@ local api = {
   TakeIsMIDI = function(take) return take.midi end,
   -- integer retval, integer notecnt, integer ccevtcnt, integer textsyxevtcnt
   MIDI_CountEvts = function(take) return 1, #take.notes, 0, 0 end,
+  -- boolean retval, string hash = reaper.MIDI_GetHash(MediaItem_Take take, boolean notesonly)
+  MIDI_GetHash = function(take, notesonly)
+    if type(notesonly) ~= "boolean" then error("MIDI_GetHash wants notesonly") end
+    local s = {}
+    for _, n in ipairs(take.notes) do s[#s + 1] = table.concat({ n.sp, n.ep, n.pitch, n.vel, n.chan }, ":") end
+    return true, table.concat(s, ";")
+  end,
   MIDI_GetPPQPosFromProjQN = function(take, qn) return (qn - takeStartQN(take)) * PPQ end,
   MIDI_InsertNote = function(take, sel, muted, sp, ep, chan, pitch, vel, noSort)
     take.notes[#take.notes + 1] = { sp = sp, ep = ep, pitch = pitch, vel = vel, chan = chan, muted = muted, noSort = noSort }
@@ -269,6 +276,7 @@ function P.reset()
   P.tracks, P.master, P.selTracks, P.lastTouched = {}, nil, {}, nil
   P.now, P.tempo, P.num, P.den, P.cursor, P.play = 1000.0, 120, 4, 4, 0, 0
   P.mouse, P.scc, P.projName, P.proj = { 0, 0 }, 0, "", { kind = "project" }
+  P.projPath = ""
   P.undoDepth, P.undoNames, P.refreshDepth, P.markers = 0, {}, 0, {}
   P.installed, P.scripts, P.bpmSet, P.extensions = {}, {}, nil, {}
 end
